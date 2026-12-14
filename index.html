@@ -1,0 +1,15 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#143f30"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono.svg"><link rel="apple-touch-icon" href="apple-touch-icon.png"><title>GastroGest Demo</title><link rel="stylesheet" href="app.css?v=1797280101768"></head><body><div id="raiz"></div><script src="app.js?v=1797280101768"></script><script>(function(){
+  // Para dejar la demo "de fábrica" antes de mostrarla a un cliente nuevo: abrir
+  // esta misma app agregando ?reset=1 al final del link una sola vez (borra los
+  // pedidos/cambios hechos y vuelve a los datos de ejemplo).
+  if (location.search.indexOf('reset=1') !== -1) {
+    var listo = function(){ location.replace(location.pathname); };
+    var borrarIDBYSeguir = function(){ try { var r = indexedDB.deleteDatabase('gastrogest-demo'); r.onsuccess = listo; r.onerror = listo; r.onblocked = listo; setTimeout(listo, 1200); } catch(e) { listo(); } };
+    // El Service Worker sigue vivo aunque la página recargue y ya tiene la base vieja
+    // cargada en memoria: hay que quitarlo para que la próxima carga arranque de cero.
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(function(rs){ Promise.all(rs.map(function(r){ return r.unregister(); })).then(borrarIDBYSeguir).catch(borrarIDBYSeguir); }).catch(borrarIDBYSeguir); }
+    else borrarIDBYSeguir();
+  } else if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function(e){ console.error('No se pudo instalar el modo demo sin conexión', e); });
+  }
+})();</script></body></html>
